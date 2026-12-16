@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cold Weather Concrete Planner (ACI 306R)</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--fg:#1c2530;--muted:#5d6b7a;--line:#d9dfe6;--pri:#1f5fa8;--pri-d:#174a85;--warn:#b45309;--warnbg:#fff4e0;--ok:#1d7a4d;--okbg:#e6f5ec;--bad:#b3261e;--badbg:#fdecea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Segoe UI",system-ui,Arial,sans-serif}
+header.top{background:var(--pri-d);color:#fff;padding:14px 20px}
+header.top h1{margin:0;font-size:19px}
+header.top p{margin:2px 0 0;font-size:13px;opacity:.85}
+#app{max-width:920px;margin:0 auto;padding:18px 16px 60px}
+.stepper{display:flex;gap:4px;margin:0 0 16px;flex-wrap:wrap}
+.stepper div{flex:1;min-width:100px;font-size:12px;padding:6px 8px;border-radius:6px;background:#e3e8ee;color:var(--muted);text-align:center;white-space:nowrap}
+.stepper div.on{background:var(--pri);color:#fff;font-weight:600}
+.stepper div.done{background:#cfe0f3;color:var(--pri-d)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:14px}
+.card h2{margin:0 0 4px;font-size:20px}
+.card h3{margin:18px 0 6px;font-size:15px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+label.f{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+input[type=text],input[type=number],input[type=date],input[type=time],select{width:100%;padding:8px 10px;border:1px solid #b9c3cf;border-radius:6px;font:inherit;background:#fff;color:var(--fg)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.inline{display:flex;gap:8px}
+.inline input{flex:1}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--pri);background:var(--pri);color:#fff;padding:8px 16px}
+button:hover{background:var(--pri-d)}
+button.sec{background:#fff;color:var(--pri)}
+button.sec:hover{background:#eef4fb}
+button:disabled{opacity:.45;cursor:not-allowed}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+.opt{display:block;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer;background:#fff}
+.opt:hover{border-color:var(--pri)}
+.opt input{margin-right:8px}
+.opt small{display:block;color:var(--muted);margin-left:24px}
+.q{font-weight:600;margin:16px 0 4px}
+.why{font-size:13px;color:var(--muted);margin:0 0 4px}
+.note{border-radius:8px;padding:10px 12px;margin:10px 0;font-size:14px}
+.note.info{background:#eaf2fb;border:1px solid #bcd4ee}
+.note.warn{background:var(--warnbg);border:1px solid #f0c987}
+.note.ok{background:var(--okbg);border:1px solid #a7d7bc}
+.note.bad{background:var(--badbg);border:1px solid #f0b3ae}
+.note b.t{display:block;margin-bottom:2px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.kv div{background:#f6f8fb;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.kv span{display:block;font-size:12px;color:var(--muted)}
+.kv b{font-size:18px}
+table.t{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}
+table.t th,table.t td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+table.t th{background:#eef2f7}
+table.t td:first-child,table.t th:first-child{text-align:left}
+.results button{display:block;width:100%;text-align:left;margin:4px 0;background:#fff;color:var(--fg);border:1px solid var(--line)}
+.results button:hover{border-color:var(--pri);background:#f2f7fd}
+.chart{width:100%;height:auto;display:block}
+.chart text{font:11px "Segoe UI",Arial,sans-serif;fill:#44525f}
+.hint{font-size:12px;color:var(--muted)}
+/* report */
+#report{background:#fff}
+#report h1{font-size:22px;margin:0 0 2px;color:var(--pri-d)}
+#report h2{font-size:16px;margin:18px 0 6px;color:var(--pri-d);border-bottom:2px solid #cfe0f3;padding-bottom:3px}
+#report ul.chk{list-style:none;padding:0;margin:4px 0}
+#report ul.chk li{padding:3px 0 3px 26px;position:relative}
+#report ul.chk li:before{content:"\2610";position:absolute;left:2px;top:1px;font-size:16px}
+#report ul.chk li.flag{background:var(--warnbg);border-left:4px solid var(--warn);padding-left:30px;margin:3px 0}
+#report ul.chk li.flag:before{left:8px}
+#report section{break-inside:avoid-page}
+.log td{height:24px}
+.disc{font-size:12px;color:var(--muted);margin-top:16px}
+@media (max-width:600px){.card{padding:14px}}
+@media print{
+  body{background:#fff;font-size:11.5px}
+  header.top,.stepper,.noprint,.nav{display:none!important}
+  #app{max-width:none;padding:0}
+  .card{border:none;padding:0;margin:0}
+  #report h1{font-size:20px}
+  @page{margin:14mm}
+  .kv div{break-inside:avoid}
+  .pbreak{break-before:page}
+  table.t,.note,#report ul.chk li{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Cold Weather Concrete Planner</h1>
+  <p>Forecast-driven walk-through of the ACI 306R cold weather concreting recommendations</p>
+</header>
+<div id="app"></div>
+
+<script>
+"use strict";
+const KEY = "aci306-planner-v1";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- ACI 306R reference data ---------- */
+const THICK = [
+  {v:"lt12", label:"Less than 12 in. (300 mm)", short:"< 12 in."},
+  {v:"12-36", label:"12 to 36 in. (300 to 900 mm)", short:"12-36 in."},
+  {v:"36-72", label:"36 to 72 in. (900 to 1800 mm)", short:"36-72 in."},
+  {v:"gt72", label:"Over 72 in. (1800 mm)", short:"> 72 in."}
+];
+const MIN_TEMP = [ [55,50,45,40], [60,55,50,45], [65,60,55,50] ];   // rows: >30F, 0-30F, <0F ; cols: thickness
+const AIR_ROWS = ["Above 30°F","0 to 30°F","Below 0°F"];
+const COOLDOWN = [50,40,30,20];
+const toC = f => (f - 32) * 5 / 9;
+const fC = f => Math.round(toC(f)) + "°C";
+const fF = f => Math.round(f) + "°F";
+
+const STEPS = [
+  {id:"job",  title:"1 Job & date"},
+  {id:"fc",   title:"2 Forecast"},
+  {id:"sec",  title:"3 Section & exposure"},
+  {id:"site", title:"4 Site conditions"},
+  {id:"mix",  title:"5 Mix & delivery"},
+  {id:"prot", title:"6 Protection"},
+  {id:"rep",  title:"7 Directions"}
+];
+
+/* ---------- state ---------- */
+function isoPlus(iso, n){ const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); }
+function todayIso(){ const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function defaults(){
+  return { step:0, job:{name:"", label:"", lat:null, lon:null, skip:false}, date:isoPlus(todayIso(),1), time:"07:00", days:3,
+    fc:null, fcKey:"", designLow:"", trigger:"yes", triggerTouched:false,
+    thick:"lt12", exposure:"no", reqStrength:"", metal:"yes", elem:"slab",
+    subgrade:"yes", forms:"yes",
+    accel:"none", antifreeze:"no", heat:"water", delivered:"",
+    method:"blankets", heater:"vented", verify:"maturity", resp:"" };
+}
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); return s ? Object.assign(defaults(), s) : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+let S = load() || defaults();
+function getp(path){ return path.split(".").reduce((o,k) => o == null ? o : o[k], S); }
+function setp(path, v){ const ks = path.split("."); let o = S; while(ks.length > 1) o = o[ks.shift()]; o[ks[0]] = v; }
+
+/* ---------- forecast ---------- */
+const WMO = {0:"Clear",1:"Mostly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Fog",51:"Drizzle",53:"Drizzle",55:"Drizzle",56:"Freezing drizzle",57:"Freezing drizzle",61:"Rain",63:"Rain",65:"Heavy rain",66:"Freezing rain",67:"Freezing rain",71:"Snow",73:"Snow",75:"Heavy snow",77:"Snow grains",80:"Showers",81:"Showers",82:"Heavy showers",85:"Snow showers",86:"Snow showers",95:"Thunderstorm",96:"Thunderstorm",99:"Thunderstorm"};
+const STATES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
+
+async function searchPlaces(q){
+  q = q.trim(); if(!q) return [];
+  let m = q.match(/^(-?\d+(\.\d+)?)\s*[, ]\s*(-?\d+(\.\d+)?)$/);
+  if(m) return [{label:`${(+m[1]).toFixed(4)}, ${(+m[3]).toFixed(4)}`, lat:+m[1], lon:+m[3]}];
+  if(/^\d{5}(-\d{4})?$/.test(q)){
+    const r = await fetch("https://api.zippopotam.us/us/" + q.slice(0,5));
+    if(!r.ok) throw new Error("ZIP code not found");
+    const j = await r.json(); const p = j.places[0];
+    return [{label:`${p["place name"]}, ${p["state abbreviation"]} ${q.slice(0,5)}`, lat:+p.latitude, lon:+p.longitude}];
+  }
+  const parts = q.split(","); const name = parts[0].trim(); let extra = parts.slice(1).join(" ").trim().toLowerCase();
+  if(STATES[extra.toUpperCase()]) extra = STATES[extra.toUpperCase()].toLowerCase();
+  const r = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name=" + encodeURIComponent(name));
+  if(!r.ok) throw new Error("Location search failed");
+  const j = await r.json(); let res = j.results || [];
+  if(extra){ const f = res.filter(x => [x.admin1, x.country, x.country_code].join(" ").toLowerCase().includes(extra)); if(f.length) res = f; }
+  return res.slice(0,6).map(x => ({label:[x.name, x.admin1, x.country_code].filter(Boolean).join(", "), lat:x.latitude, lon:x.longitude}));
+}
+
+async function fetchForecast(){
+  const {lat, lon} = S.job;
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
+    "&hourly=temperature_2m,precipitation_probability,wind_speed_10m" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max" +
+    "&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&forecast_days=16";
+  const r = await fetch(url);
+  if(!r.ok) throw new Error("Forecast service returned " + r.status);
+  const j = await r.json();
+  S.fc = {hourly:j.hourly, daily:j.daily, tz:j.timezone_abbreviation || j.timezone, fetched:new Date().toISOString()};
+  S.fcKey = [lat, lon].join(",");
+  save();
+}
+
+/* Evaluate the forecast over the protection window */
+function evalForecast(){
+  if(!S.fc) return null;
+  const T = S.fc.hourly.time, V = S.fc.hourly.temperature_2m;
+  const startStr = S.date + "T" + S.time.slice(0,2) + ":00";
+  let i0 = T.findIndex(t => t >= startStr);
+  if(i0 < 0) return {outOfRange:true};
+  const endStr = (() => { const d = new Date(startStr + ":00Z"); d.setUTCHours(d.getUTCHours() + S.days*24); return d.toISOString().slice(0,16); })();
+  let i1 = T.findIndex(t => t >= endStr); if(i1 < 0) i1 = T.length;
+  const hours = []; for(let i=i0;i<i1;i++) if(V[i] != null) hours.push({t:T[i], v:V[i], i});
+  if(!hours.length) return {outOfRange:true};
+  const temps = hours.map(h => h.v);
+  const winMin = Math.min(...temps), winMax = Math.max(...temps);
+  let roll = 0;
+  for(let a=0;a<hours.length;a++){ let c=0; for(let b=a;b<Math.min(a+24,hours.length);b++) if(hours[b].v <= 50) c++; roll = Math.max(roll,c); }
+  const partial = hours.length < S.days*24;
+  const days = []; for(let d=0; d<=S.days; d++){ const ds = isoPlus(S.date,d); const k = S.fc.daily.time.indexOf(ds); if(k >= 0) days.push({date:ds, code:S.fc.daily.weather_code[k], hi:S.fc.daily.temperature_2m_max[k], lo:S.fc.daily.temperature_2m_min[k], pr:S.fc.daily.precipitation_sum[k], pp:S.fc.daily.precipitation_probability_max[k], wind:S.fc.daily.wind_speed_10m_max[k]}); }
+  return {hours, winMin, winMax, roll, partial, days, coldApplies: winMin <= 40 || roll > 12};
+}
+function effLow(){ const ev = evalForecast(); if(S.designLow !== "" && !isNaN(+S.designLow)) return +S.designLow; return ev && !ev.outOfRange ? ev.winMin : null; }
+
+/* Derived ACI values */
+function derived(){
+  const low = effLow(); const ti = THICK.findIndex(t => t.v === S.thick);
+  const row = low == null ? null : (low > 30 ? 0 : low >= 0 ? 1 : 2);
+  const minPlaced = row == null ? null : MIN_TEMP[row][ti];
+  const req = parseFloat(S.reqStrength);
+  let strength = S.exposure === "yes" ? 3500 : 500; let strengthWhy = S.exposure === "yes" ? "saturated and exposed to freezing/thawing or deicers" : "minimum to resist early-age freezing damage";
+  if(!isNaN(req) && req > strength){ strength = req; strengthWhy = "required for form removal or loading"; }
+  return {low, ti, row, minPlaced, strength, strengthWhy, cooldown:COOLDOWN[ti]};
+}
+
+/* ---------- action items (flags) ---------- */
+function flags(){
+  const D = derived(), f = [];
+  if(S.subgrade !== "yes") f.push("Subgrade is frozen or has frost: thaw or replace it and recheck before any concrete is placed. Never place concrete on frozen ground.");
+  if(S.forms !== "yes") f.push("Forms, reinforcement or embedded items have ice, snow or frost, or are at or below 32°F: remove it and warm them (steam, hot air, covers) and recheck. Do not melt ice with hot water that can refreeze.");
+  if(S.exposure === "yes" && S.accel === "chloride" ) f.push("Calcium chloride is selected for concrete that will be exposed to freeze-thaw and deicers. Use a non-chloride accelerator, especially with embedded metal.");
+  if(S.metal === "yes" && S.accel === "chloride") f.push("Calcium chloride is not recommended in reinforced concrete or concrete with embedded metal (corrosion risk). Use a non-chloride accelerator or Type III cement.");
+  if(S.antifreeze === "yes") f.push("Antifreeze admixtures or salts are not a substitute for heating and protection. Plan for heated materials and insulation regardless.");
+  if(S.delivered !== "" && D.minPlaced != null && +S.delivered < D.minPlaced) f.push(`Expected delivered temperature (${fF(+S.delivered)}) is below the minimum placed temperature (${fF(D.minPlaced)}). Raise it with heated water and/or aggregate, shorten the haul, or insulate trucks and pumps.`);
+  if(S.heater === "unvented") f.push("Unvented (combustion) heaters are planned. Switch to vented heaters or keep exhaust away from fresh concrete; CO₂ carbonates the surface and leaves it soft and dusty.");
+  if(S.verify === "none") f.push("No strength verification method has been chosen. Select maturity, field-cured cylinders or in-place tests so protection is ended on strength, not a calendar count.");
+  return f;
+}
+
+/* ---------- chart ---------- */
+function chartSvg(hours, startT){
+  const W = 860, H = 250, L = 42, R = 12, Tp = 14, B = 34;
+  const vs = hours.map(h => h.v); let lo = Math.min(...vs, 30) - 4, hi = Math.max(...vs, 50) + 4;
+  const x = i => L + (W-L-R) * (hours.length < 2 ? 0 : i/(hours.length-1));
+  const y = v => Tp + (H-Tp-B) * (1 - (v-lo)/(hi-lo));
+  let g = "";
+  const step = (hi-lo) > 60 ? 20 : 10;
+  for(let v = Math.ceil(lo/step)*step; v <= hi; v += step) g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e8ee"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}°</text>`;
+  g += `<rect x="${L}" y="${y(40)}" width="${W-L-R}" height="${Math.max(0,y(lo)-y(40))}" fill="#4a90d9" opacity=".08"/>`;
+  g += `<line x1="${L}" x2="${W-R}" y1="${y(40)}" y2="${y(40)}" stroke="#1f5fa8" stroke-dasharray="6 4"/><text x="${W-R-2}" y="${y(40)-4}" text-anchor="end" fill="#1f5fa8" style="fill:#1f5fa8">40°F cold weather threshold</text>`;
+  g += `<line x1="${L}" x2="${W-R}" y1="${y(32)}" y2="${y(32)}" stroke="#b3261e" stroke-dasharray="3 3"/><text x="${W-R-2}" y="${y(32)+12}" text-anchor="end" style="fill:#b3261e">32°F</text>`;
+  hours.forEach((h,i) => { if(h.t.slice(11,13) === "00" || i === 0){ const d = new Date(h.t.slice(0,10) + "T12:00:00Z"); const lab = d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"}); g += `<line x1="${x(i)}" x2="${x(i)}" y1="${Tp}" y2="${H-B}" stroke="#cfd6de"/><text x="${x(i)+4}" y="${H-B+16}">${lab}</text>`; } });
+  const pts = hours.map((h,i) => x(i).toFixed(1) + "," + y(h.v).toFixed(1)).join(" ");
+  g += `<polyline points="${pts}" fill="none" stroke="#c2410c" stroke-width="2"/>`;
+  const mi = vs.indexOf(Math.min(...vs));
+  g += `<circle cx="${x(mi)}" cy="${y(vs[mi])}" r="4" fill="#c2410c"/><text x="${x(mi)}" y="${y(vs[mi])+16}" text-anchor="middle" style="fill:#c2410c;font-weight:700">low ${fF(vs[mi])}</text>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Hourly forecast air temperature over the protection window">${g}</svg>`;
+}
+function forecastBlock(ev, forReport){
+  if(!ev || ev.outOfRange) return "";
+  const rows = ev.days.map(d => `<tr><td>${new Date(d.date+"T12:00:00Z").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"})}</td><td>${WMO[d.code] || "-"}</td><td>${fF(d.lo)}</td><td>${fF(d.hi)}</td><td>${d.pp ?? "-"}%</td><td>${(d.pr ?? 0).toFixed(2)} in</td><td>${Math.round(d.wind)} mph</td></tr>`).join("");
+  return `<div class="kv"><div><span>Lowest air temp in window</span><b>${fF(ev.winMin)}</b> (${fC(ev.winMin)})</div><div><span>Highest in window</span><b>${fF(ev.winMax)}</b></div><div><span>Most hours ≤ 50°F in any 24 h</span><b>${ev.roll}</b></div></div>
+  ${chartSvg(ev.hours)}
+  <table class="t"><tr><th>Day</th><th>Conditions</th><th>Low</th><th>High</th><th>Precip chance</th><th>Precip</th><th>Max wind</th></tr>${rows}</table>
+  ${ev.partial ? `<p class="hint">The forecast does not cover the full protection window (forecast reaches about 16 days). Values shown are for the hours available.</p>` : ""}`;
+}
+
+/* ---------- step views ---------- */
+const V = {};
+V.job = () => `
+<div class="card">
+  <h2>Job site & pour date</h2>
+  <p class="sub">Enter where and when the concrete will be placed. The forecast is pulled for that location and date.</p>
+  <label class="f">Job name / reference</label>
+  <input type="text" data-k="job.name" placeholder="e.g. Maple St. parking deck, level 2 slab">
+  <label class="f">Job site location (city, ZIP code, or latitude, longitude)</label>
+  <div class="inline"><input type="text" id="q" placeholder="e.g. Denver, CO   or   80202   or   39.74, -104.99"><button id="search">Search</button><button class="sec" id="geo" title="Use this device's location">My location</button></div>
+  <div id="results" class="results"></div>
+  <div id="locsel"></div>
+  <div class="row">
+    <div><label class="f">Placement date</label><input type="date" data-k="date"></div>
+    <div><label class="f">Start time</label><input type="time" data-k="time"></div>
+    <div><label class="f">Protection period (days)</label><input type="number" min="1" max="14" step="1" data-k="days"></div>
+  </div>
+  <p class="hint">The protection period is how long the concrete must be kept warm to reach the strength target. 3 days is a common starting point; adjust it for your mix, section size and temperatures.</p>
+  <div id="live"></div>
+</div>`;
+V.fc = () => {
+  const ev = evalForecast(); const ok = ev && !ev.outOfRange;
+  return `
+<div class="card">
+  <h2>Forecast & cold weather trigger</h2>
+  <p class="sub" id="fcsub"></p>
+  <label class="f">Design low air temperature for the protection period (°F)</label>
+  <input type="number" step="1" data-k="designLow" placeholder="${ok ? "Forecast low: " + Math.round(ev.winMin) : "required"}">
+  <p class="hint">${ok ? "Leave blank to use the forecast low. Enter a lower value to add a safety margin; forecasts can change." : "Enter the lowest air temperature expected during the protection period. It sets the minimum placed temperature."}</p>
+  <div id="live"></div>
+</div>`; };
+V.sec = () => `
+<div class="card">
+  <h2>Section size & exposure</h2>
+  <p class="sub">These answers set the minimum placed temperature, strength target and cool-down limit.</p>
+  <div class="q">What is the thickness of the thinnest dimension of the concrete section?</div>
+  <p class="why">Minimum placed temperature and the allowed cool-down drop both depend on section thickness (ACI 306R Tables).</p>
+  ${THICK.map(t => `<label class="opt"><input type="radio" name="thick" value="${t.v}" data-k="thick">${t.label}</label>`).join("")}
+  <div class="q">What type of element is it?</div>
+  <select data-k="elem"><option value="slab">Slab on ground / flatwork</option><option value="wall">Wall, column or footing</option><option value="deck">Elevated deck or slab</option><option value="mass">Mass concrete</option></select>
+  <div class="q">Will the concrete be saturated and exposed to freezing and thawing or deicing salts in service?</div>
+  <p class="why">If yes, it must be air-entrained and reach a higher strength (3500 psi) before its first freeze.</p>
+  <label class="opt"><input type="radio" name="exposure" value="yes" data-k="exposure">Yes (e.g. exterior pavement, parking deck, bridge deck)</label>
+  <label class="opt"><input type="radio" name="exposure" value="no" data-k="exposure">No (protected from moisture and deicers)</label>
+  <div class="q">Does the element contain reinforcing steel or other embedded metal?</div>
+  <label class="opt"><input type="radio" name="metal" value="yes" data-k="metal">Yes</label>
+  <label class="opt"><input type="radio" name="metal" value="no" data-k="metal">No</label>
+  <label class="f">Strength needed for form removal or early loading, if higher than the minimum (psi, optional)</label>
+  <input type="number" min="0" step="50" data-k="reqStrength" placeholder="e.g. 2500">
+  <div id="live"></div>
+</div>`;
+V.site = () => `
+<div class="card">
+  <h2>Site conditions before placing</h2>
+  <p class="sub">Concrete must not be placed against frozen or frosty surfaces.</p>
+  <div class="q">Is the subgrade free of frost and not frozen?</div>
+  <label class="opt"><input type="radio" name="subgrade" value="yes" data-k="subgrade">Yes, it is thawed and frost-free</label>
+  <label class="opt"><input type="radio" name="subgrade" value="no" data-k="subgrade">No, or not yet verified</label>
+  <div class="q">Are forms, reinforcement and embedded items free of ice, snow and frost, and above 32°F (0°C)?</div>
+  <label class="opt"><input type="radio" name="forms" value="yes" data-k="forms">Yes</label>
+  <label class="opt"><input type="radio" name="forms" value="no" data-k="forms">No, or not yet verified</label>
+  <div id="live"></div>
+</div>`;
+V.mix = () => `
+<div class="card">
+  <h2>Mix, heating & delivery</h2>
+  <p class="sub">Choose how the concrete will reach the minimum placed temperature.</p>
+  <div class="q">Which accelerating approach will you use, if any?</div>
+  <select data-k="accel">
+    <option value="none">None</option>
+    <option value="typeIII">Type III (high early strength) cement</option>
+    <option value="nonchloride">Non-chloride accelerating admixture</option>
+    <option value="chloride">Calcium chloride</option>
+  </select>
+  <div class="q">Are antifreeze admixtures or salts planned as a freeze-protection measure?</div>
+  <label class="opt"><input type="radio" name="antifreeze" value="no" data-k="antifreeze">No</label>
+  <label class="opt"><input type="radio" name="antifreeze" value="yes" data-k="antifreeze">Yes</label>
+  <div class="q">How will the concrete temperature be raised at the plant?</div>
+  <select data-k="heat">
+    <option value="water">Heated mixing water</option>
+    <option value="both">Heated water and heated aggregate</option>
+    <option value="none">No heating planned</option>
+  </select>
+  <label class="f">Expected concrete temperature at delivery (°F), after allowing for haul and placement losses</label>
+  <input type="number" step="1" data-k="delivered" placeholder="e.g. 62">
+  <div id="live"></div>
+</div>`;
+V.prot = () => `
+<div class="card">
+  <h2>Protection, curing & verification</h2>
+  <p class="sub">How will the concrete be kept warm and moist, and how will you know it is ready?</p>
+  <div class="q">Protection method</div>
+  <select data-k="method">
+    <option value="blankets">Insulating blankets or insulated forms</option>
+    <option value="enclosure">Heated enclosure</option>
+    <option value="both">Insulation plus heated enclosure</option>
+  </select>
+  <div class="q">Heater type (if heaters are used)</div>
+  <select data-k="heater">
+    <option value="vented">Vented / indirect-fired heaters</option>
+    <option value="unvented">Unvented combustion heaters</option>
+    <option value="na">No heaters</option>
+  </select>
+  <div class="q">How will in-place strength be verified before protection ends?</div>
+  <select data-k="verify">
+    <option value="maturity">Maturity method (ASTM C1074)</option>
+    <option value="cylinders">Field-cured cylinders</option>
+    <option value="inplace">In-place tests</option>
+    <option value="none">Not decided yet</option>
+  </select>
+  <label class="f">Person responsible for temperature monitoring</label>
+  <input type="text" data-k="resp" placeholder="Name / role">
+  <div id="live"></div>
+</div>`;
+V.rep = () => `<div id="report"></div>
+<div class="card noprint"><div class="inline" style="flex-wrap:wrap">
+  <button id="pdf">Save as PDF</button>
+  <button class="sec" id="restart">Start a new job</button>
+</div><p class="hint">Save as PDF opens your browser's print dialog. Choose "Save as PDF" as the destination.</p></div>`;
+
+/* ---------- live panels per step ---------- */
+const LIVE = {};
+LIVE.job = () => {
+  const el = $("#locsel"); if(!el) return;
+  el.innerHTML = S.job.lat != null ? `<div class="note ok"><b class="t">Location selected</b>${esc(S.job.label)} (${(+S.job.lat).toFixed(3)}, ${(+S.job.lon).toFixed(3)})</div>` : "";
+  const warn = [];
+  if(S.date < todayIso()) warn.push("This date is in the past. Forecast values will not be available; you can enter the expected temperatures manually on the next screen.");
+  if(S.date > isoPlus(todayIso(),15)) warn.push("This date is more than about 16 days out, beyond the forecast range. You can enter expected temperatures manually on the next screen.");
+  $("#live").innerHTML = warn.map(w => `<div class="note warn">${w}</div>`).join("") + `<p class="hint"><a href="#" id="skip">Continue without a forecast (enter temperatures manually)</a></p>`;
+  const sk = $("#skip"); if(sk) sk.onclick = e => { e.preventDefault(); S.job.skip = true; go(1); };
+  setNav(S.job.lat != null && !!S.date, "Get forecast & continue");
+};
+LIVE.fc = () => {
+  const ev = evalForecast(); const ok = ev && !ev.outOfRange; const D = derived();
+  S.triggerAuto = ok ? (ev.coldApplies ? "yes" : "no") : ((D.low != null && D.low <= 40) ? "yes" : "no");
+  if(D.low != null && ok && S.designLow !== "") S.triggerAuto = (D.low <= 40 || ev.coldApplies) ? "yes" : "no";
+  if(!S.triggerTouched) S.trigger = S.triggerAuto;
+  let h = "";
+  if(ok) h += `<h3>Air temperature over the ${S.days}-day protection window</h3>` + forecastBlock(ev);
+  else h += `<div class="note warn"><b class="t">${S.fc ? "The pour date is outside the forecast range." : "No forecast loaded."}</b>Enter the design low air temperature above to continue.</div>`;
+  if(D.low != null){
+    const why = ok ? (ev.winMin <= 40 ? `the forecast low of ${fF(ev.winMin)} is at or below 40°F` : (ev.roll > 12 ? `air is at or below 50°F for ${ev.roll} hours of a 24-hour period (more than half)` : `the forecast stays above 40°F, and is at or below 50°F for no more than half of any 24 hours`)) : (D.low <= 40 ? "the design low is at or below 40°F" : "the design low is above 40°F");
+    h += `<div class="note ${S.triggerAuto === "yes" ? "warn" : "ok"}"><b class="t">${S.triggerAuto === "yes" ? "Cold weather procedures apply" : "Cold weather procedures do not appear to apply"}</b>ACI 306R defines cold weather as air at or below 40°F (5°C) during the protection period, or at or below 50°F (10°C) for more than half of any 24 hours. Here, ${why}.</div>`;
+  }
+  h += `<div class="q">Will you follow the cold weather procedures for this placement?</div>
+  <label class="opt"><input type="radio" name="trigger" value="yes" data-k="trigger" ${S.trigger==="yes"?"checked":""}>Yes, apply cold weather procedures</label>
+  <label class="opt"><input type="radio" name="trigger" value="no" data-k="trigger" ${S.trigger==="no"?"checked":""}>No, use normal-weather practice and keep watching the forecast</label>`;
+  $("#live").innerHTML = h;
+  setNav(D.low != null, S.trigger === "no" ? "Continue to summary" : "Continue");
+};LIVE.sec = () => {
+  const D = derived();
+  $("#live").innerHTML = D.minPlaced == null ? "" : `<h3>Results so far</h3><div class="kv">
+  <div><span>Minimum placed temp</span><b>${fF(D.minPlaced)}</b> (${fC(D.minPlaced)})</div>
+  <div><span>Strength before freezing / ending protection</span><b>${D.strength} psi</b> (${(D.strength*0.00689476).toFixed(1)} MPa)</div>
+  <div><span>Max temp drop, first 24 h after protection</span><b>${D.cooldown}°F</b></div></div>
+  <p class="hint">Minimum temperature uses a design low of ${fF(D.low)} (${AIR_ROWS[D.row]}) and a section ${THICK[D.ti].short}. Strength target basis: ${D.strengthWhy}.</p>
+  ${S.exposure === "yes" ? `<div class="note info"><b class="t">Air entrainment required</b>Concrete exposed to freezing and thawing while saturated, or to deicers, should be air-entrained.</div>` : ""}`;
+  setNav(true);
+};
+LIVE.site = () => {
+  const items = [];
+  if(S.subgrade !== "yes") items.push(["bad","Subgrade not ready","Do not place on frozen ground. Thaw using insulating blankets, hot air or steam, or remove and replace frozen material, then recheck immediately before placing."]);
+  if(S.forms !== "yes") items.push(["bad","Forms / steel not ready","Remove ice, snow and frost and warm surfaces above 32°F (0°C) with steam or hot air. Do not use hot water that can refreeze."]);
+  $("#live").innerHTML = items.length ? items.map(i => `<div class="note ${i[0]}"><b class="t">${i[1]}</b>${i[2]} This will be listed as an action item in your directions.</div>`).join("") : `<div class="note ok"><b class="t">Site is ready</b>Subgrade, forms and steel are confirmed free of frost and above freezing. Verify again just before placing.</div>`;
+  setNav(true);
+};
+LIVE.mix = () => {
+  const D = derived(); let h = "";
+  if(S.accel === "chloride" && (S.metal === "yes" || S.exposure === "yes")) h += `<div class="note bad"><b class="t">Calcium chloride is a concern here</b>It is not recommended in reinforced or embedded-metal concrete, or concrete exposed to freeze-thaw and deicers. Use a non-chloride accelerator or Type III cement.</div>`;
+  if(S.antifreeze === "yes") h += `<div class="note warn"><b class="t">Antifreeze admixtures and salts do not replace protection</b>They do not prevent freezing at useful strengths. Keep the heating and insulation plan.</div>`;
+  if(S.heat === "none" && D.low != null && D.low <= 40) h += `<div class="note warn"><b class="t">No heating planned</b>At these temperatures materials usually need heating to reach the minimum placed temperature.</div>`;
+  if(S.delivered !== "" && D.minPlaced != null){
+    const dv = +S.delivered, ok = dv >= D.minPlaced;
+    h += `<div class="note ${ok ? "ok" : "bad"}"><b class="t">${ok ? "Delivered temperature meets the minimum" : "Delivered temperature is below the minimum"}</b>Expected ${fF(dv)} against a minimum placed temperature of ${fF(D.minPlaced)}.${ok ? "" : " Increase water/aggregate heating, shorten the haul, insulate trucks and pumps, or reject loads that cannot meet the minimum."}</div>`;
+  } else if(D.minPlaced != null) h += `<div class="note info">Minimum placed temperature for this job: <b>${fF(D.minPlaced)}</b> (${fC(D.minPlaced)}). Enter the expected delivered temperature to check it.</div>`;
+  $("#live").innerHTML = h; setNav(true);
+};
+LIVE.prot = () => {
+  let h = "";
+  if(S.heater === "unvented") h += `<div class="note bad"><b class="t">Unvented heaters</b>Exhaust CO₂ carbonates fresh concrete surfaces. Use vented heaters or keep exhaust away from concrete.</div>`;
+  if(S.verify === "none") h += `<div class="note warn"><b class="t">Strength verification not chosen</b>Protection should end on verified strength, not a calendar count.</div>`;
+  if((S.method === "enclosure" || S.method === "both")) h += `<div class="note info"><b class="t">Heated enclosure</b>Heated air dries concrete out. Keep moisture in place (wet cover, sealed membranes or humidified air) for the whole period.</div>`;
+  $("#live").innerHTML = h; setNav(true, "Build directions");
+};
+LIVE.rep = () => {};
+
+/* ---------- report ---------- */
+function buildReport(){
+  const D = derived(), ev = evalForecast(), fl = flags();
+  const dt = new Date(S.date + "T12:00:00Z").toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric",timeZone:"UTC"});
+  const endDate = new Date(S.date + "T12:00:00Z"); endDate.setUTCDate(endDate.getUTCDate() + S.days);
+  const endStr = endDate.toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
+  const hdr = `<h1>Cold Weather Concreting Plan</h1>
+  <div class="hint" style="font-size:13px">${esc(S.job.name || "Untitled job")} &middot; ${esc(S.job.label || "Location entered manually")} &middot; ${dt}, ${esc(S.time)} start &middot; prepared ${new Date().toLocaleDateString("en-US")}</div>`;
+  if(S.trigger === "no"){
+    return hdr + `<h2>Result</h2><div class="note ok"><b class="t">Normal-weather practice</b>Cold weather procedures were not selected for this placement${D.low != null ? ` (design low ${fF(D.low)})` : ""}. Re-check the forecast within 24 hours of the pour. If air temperature is expected to be at or below 40°F (5°C) during the protection period, or at or below 50°F (10°C) for more than half of any 24 hours, rerun this planner.</div>` + (ev && !ev.outOfRange ? `<h2>Forecast</h2>` + forecastBlock(ev) : "") + disclaimer();
+  }
+  const thick = THICK[D.ti];
+  const methodTxt = {blankets:"insulating blankets or insulated forms", enclosure:"a heated enclosure", both:"insulation plus a heated enclosure"}[S.method];
+  const verifyTxt = {maturity:"the maturity method (ASTM C1074)", cylinders:"field-cured cylinders", inplace:"in-place strength tests", none:"a method to be selected (maturity, field-cured cylinders or in-place tests)"}[S.verify];
+  const accelTxt = {none:"No accelerator selected. Consider Type III cement or a non-chloride accelerator if set time or early strength is a concern.", typeIII:"Type III (high early strength) cement is selected.", nonchloride:"A non-chloride accelerating admixture is selected.", chloride:"Calcium chloride is selected (see action items)."}[S.accel];
+  const heatTxt = {water:"Heat the mixing water to reach the required temperature.", both:"Heat the mixing water first; heat the aggregate as well if water alone cannot reach the required temperature.", none:"No material heating is planned; confirm that the mix can still reach the minimum placed temperature."}[S.heat];
+  const elemTxt = {slab:"For slabs on ground and flatwork, cover finished surfaces promptly with insulating blankets. Do not finish while bleed water is on the surface and do not sprinkle water on it to ease finishing.", wall:"For walls, columns and footings, keep forms insulated and the tops covered. Remove forms gently and only after strength is verified.", deck:"For elevated decks, protect the underside as well as the top, since cold air reaches both faces.", mass:"For mass concrete, watch the temperature difference between the interior and the surface and keep the cool-down within the limit below."}[S.elem];
+  const li = (t, flag) => `<li${flag ? ' class="flag"' : ""}>${t}</li>`;
+  let html = hdr;
+  html += `<h2>Summary</h2><div class="kv">
+    <div><span>Design low air temp</span><b>${fF(D.low)}</b> (${fC(D.low)})</div>
+    <div><span>Minimum placed temp</span><b>${fF(D.minPlaced)}</b> (${fC(D.minPlaced)})</div>
+    <div><span>Strength target</span><b>${D.strength} psi</b></div>
+    <div><span>Protection window</span><b>${S.days} days</b> (to ${endStr})</div>
+    <div><span>Max drop, first 24 h after</span><b>${D.cooldown}°F</b></div>
+    <div><span>Section thickness</span><b>${thick.short}</b></div></div>
+    <p>Strength target basis: ${D.strengthWhy}. Minimum temperature from ACI 306R for a ${thick.short} section with air temperature in the "${AIR_ROWS[D.row]}" row.</p>`;
+  if(fl.length) html += `<h2>Action items before placing</h2><ul class="chk">${fl.map(x => li(esc(x), true)).join("")}</ul>`;
+  if(ev && !ev.outOfRange) html += `<h2>Forecast for the protection window</h2>` + forecastBlock(ev);
+  html += `<div class="pbreak"></div><h2>Directions</h2><h3>1. Plan</h3><ul class="chk">
+    ${li("Re-check the forecast within 24 hours of the pour. If the air temperature moves into a colder row of the table below, raise the minimum placed temperature.")}
+    ${li("Hold a pre-pour meeting covering the protection period (" + S.days + " days), strength target (" + D.strength + " psi), heating, insulation and monitoring.")}
+    ${li("Monitoring responsibility: " + (S.resp ? esc(S.resp) : "________________________"))}
+    ${li("Have insulation, heaters, thermometers" + (S.verify === "maturity" ? ", maturity sensors" : "") + " and temperature logs on site before the first load arrives.")}</ul>
+  <h3>2. Prepare the site</h3><ul class="chk">
+    ${li(S.subgrade === "yes" ? "Subgrade confirmed free of frost and not frozen. Verify again immediately before placing." : "<b>Thaw or replace the frozen subgrade</b> and recheck. Never place on frozen ground.", S.subgrade !== "yes")}
+    ${li(S.forms === "yes" ? "Forms, reinforcement and embedded items confirmed free of ice, snow and frost and above 32°F (0°C)." : "<b>Remove ice, snow and frost from forms, steel and embedded items</b> and warm them above 32°F (0°C).", S.forms !== "yes")}</ul>
+  <h3>3. Mix and materials</h3><ul class="chk">
+    ${li(S.exposure === "yes" ? "Specify air-entrained concrete (saturated and exposed to freeze-thaw or deicers)." : "Air entrainment is not required for exposure by your answers; confirm against the specifications.")}
+    ${li("Use a low water-cement ratio. " + esc(accelTxt), S.accel === "chloride" && (S.metal === "yes" || S.exposure === "yes"))}
+    ${li("Do not rely on antifreeze admixtures or salts for freeze protection." + (S.antifreeze === "yes" ? " <b>Planned use must be dropped or supplemented with heating and insulation.</b>" : ""), S.antifreeze === "yes")}
+    ${li(esc(heatTxt) + " Keep mixing water at or below 140°F (60°C) when it contacts cement.")}</ul>
+  <h3>4. Delivery check</h3><ul class="chk">
+    ${li("Measure and record the temperature of every load at discharge. Required: at least <b>" + fF(D.minPlaced) + "</b> (" + fC(D.minPlaced) + ").")}
+    ${li(S.delivered === "" ? "Expected delivered temperature was not entered; confirm with the producer." : (+S.delivered >= D.minPlaced ? "Expected delivered temperature of " + fF(+S.delivered) + " meets the minimum." : "<b>Expected delivered temperature of " + fF(+S.delivered) + " is below the minimum.</b> Adjust heating, shorten the haul, insulate trucks and pumps, or reject loads that cannot meet it."), S.delivered !== "" && +S.delivered < D.minPlaced)}</ul>
+  <h3>5. Place and finish</h3><ul class="chk">
+    ${li("Place promptly on a warm subgrade and warm forms. Avoid delays that let the concrete cool.")}
+    ${li(esc(elemTxt))}
+    ${li(S.heater === "unvented" ? "<b>Use vented heaters only</b>, or keep exhaust away from fresh concrete; CO₂ carbonates the surface." : "Use vented heaters or keep exhaust away from fresh concrete; CO₂ carbonates the surface.", S.heater === "unvented")}</ul>
+  <h3>6. Protect and cure</h3><ul class="chk">
+    ${li("Protect with " + methodTxt + ". Keep the concrete at or above <b>" + fF(D.minPlaced) + "</b> for the full protection period (" + S.days + " days).")}
+    ${li("Keep the concrete moist throughout. Heated air and insulation do not replace curing moisture.")}
+    ${li("Log air and concrete temperatures at the coldest locations (corners, edges, thin sections) at the interval set in the plan, more often in the first 24 hours.")}
+    ${li("If temperatures fall below the minimum, add insulation or heat immediately and note it in the log.")}</ul>
+  <h3>7. Verify strength and end protection</h3><ul class="chk">
+    ${li("Verify in-place strength using " + verifyTxt + ". Continue or upgrade protection until the concrete reaches <b>" + D.strength + " psi</b> (" + D.strengthWhy + ").", S.verify === "none")}
+    ${li("End protection gradually. Do not let the concrete surface temperature drop more than <b>" + D.cooldown + "°F</b> in the first 24 hours after protection is removed.")}
+    ${li("Strip forms only after the required strength is verified.")}
+    ${li("File the temperature logs, strength results and any deviations with the job record.")}</ul>
+  <div class="pbreak"></div><h2>Reference: ACI 306R minimum concrete temperature as placed and maintained</h2>
+  <table class="t"><tr><th>Air temperature</th>${THICK.map((t,i) => `<th${i===D.ti ? ' style="background:#cfe0f3"' : ""}>${t.short}</th>`).join("")}</tr>
+  ${MIN_TEMP.map((r,ri) => `<tr><td>${AIR_ROWS[ri]}</td>${r.map((v,ci) => `<td${ri===D.row && ci===D.ti ? ' style="background:#cfe0f3;font-weight:700"' : ""}>${v}°F (${Math.round(toC(v))}°C)</td>`).join("")}</tr>`).join("")}</table>
+  <h2>Temperature log</h2>
+  <table class="t log"><tr><th>Date / time</th><th>Air temp</th><th>Concrete temp</th><th>Location</th><th>Protection OK?</th><th>Initials</th></tr>
+  ${Array.from({length:12}, () => "<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>").join("")}</table>` + disclaimer();
+  return html;
+}
+function disclaimer(){ return `<p class="disc">Prepared with the Cold Weather Concrete Planner from the recommendations of ACI 306R (Guide to Cold Weather Concreting). Forecast data from Open-Meteo.com. This is a planning aid, not a substitute for engineering judgment. Confirm values against the current edition of ACI 306R, ACI 301 and the project specifications, which govern where they differ.</p>`; }
+
+/* ---------- rendering / navigation ---------- */
+function setNav(ok, nextLabel){
+  const n = $("#next"); if(n){ n.disabled = !ok; if(nextLabel) n.textContent = nextLabel; }
+}
+function render(){
+  const st = STEPS[S.step];
+  const stepper = `<div class="stepper">${STEPS.map((s,i) => `<div class="${i === S.step ? "on" : i < S.step ? "done" : ""}">${s.title}</div>`).join("")}</div>`;
+  const nav = st.id === "rep" ? `<div class="nav noprint"><button class="sec" id="back">Back</button><span></span></div>` :
+    `<div class="nav"><button class="sec" id="back" ${S.step === 0 ? "disabled" : ""}>Back</button><button id="next">Continue</button></div>`;
+  $("#app").innerHTML = stepper + V[st.id]() + nav;
+  // populate bound fields
+  document.querySelectorAll("[data-k]").forEach(el => {
+    const v = getp(el.dataset.k);
+    if(el.type === "radio") el.checked = String(v) === el.value;
+    else if(el.type === "checkbox") el.checked = !!v;
+    else el.value = v ?? "";
+  });
+  if(st.id === "job"){
+    $("#q").value = S.job.label || "";
+    $("#search").onclick = () => doSearch(true); $("#q").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); doSearch(true); } });
+    $("#q").setAttribute("autocomplete", "off");
+    $("#q").addEventListener("input", () => {
+      clearTimeout(window._qt);
+      const v = $("#q").value.trim();
+      if(v !== S.job.label){ S.job.lat = null; S.job.lon = null; S.job.label = ""; LIVE.job(); }
+      if(v.length < 3){ $("#results").innerHTML = ""; return; }
+      window._qt = setTimeout(() => doSearch(false), 350);
+    });
+    $("#geo").onclick = useGeo;
+  }
+  if(st.id === "fc"){ $("#fcsub").innerHTML = (S.fc ? `Forecast for <b>${esc(S.job.label)}</b>, retrieved ${new Date(S.fc.fetched).toLocaleString()}. ` : "") + `Protection window: ${esc(S.date)} ${esc(S.time)} for ${S.days} days.`; }
+  if(st.id === "rep"){ $("#report").innerHTML = buildReport(); $("#pdf").onclick = () => { const old = document.title; document.title = (S.job.name || "Cold weather plan") + " - Cold Weather Concreting Plan"; window.print(); setTimeout(() => document.title = old, 500); }; $("#restart").onclick = () => { if(confirm("Clear everything and start a new job?")){ S = defaults(); save(); render(); } }; }
+  $("#back").onclick = () => go(-1, true);
+  if($("#next")) $("#next").onclick = next;
+  LIVE[st.id]();
+  save(); window.scrollTo(0,0);
+}
+function go(delta, rel){
+  let t = rel ? S.step + delta : delta;
+  if(rel && delta < 0 && STEPS[S.step].id === "rep" && S.trigger === "no") t = 1;
+  S.step = Math.max(0, Math.min(STEPS.length - 1, t)); save(); render();
+}
+async function next(){
+  const id = STEPS[S.step].id;
+  if(id === "job"){
+    const key = [S.job.lat, S.job.lon].join(",");
+    if(S.fcKey !== key || !S.fc || (Date.now() - new Date(S.fc.fetched)) > 3600e3){
+      const b = $("#next"); b.disabled = true; b.textContent = "Loading forecast...";
+      try{ await fetchForecast(); }catch(e){ S.fc = null; alert("Could not load the forecast (" + e.message + "). You can enter temperatures manually on the next screen."); }
+    }
+    S.job.skip = false; go(1, true);
+  } else if(id === "fc"){
+    if(S.trigger === "no") go(STEPS.length - 1); else go(1, true);
+  } else go(1, true);
+}
+async function doSearch(explicit){
+  const box = $("#results"); if(!box) return;
+  const qv = $("#q").value; const seq = window._seq = (window._seq || 0) + 1;
+  box.innerHTML = `<p class="hint">Searching...</p>`;
+  try{
+    const res = await searchPlaces(qv);
+    if(seq !== window._seq || !$("#q") || $("#q").value !== qv) return;   // a newer keystroke superseded this one
+    window._res = res;
+    box.innerHTML = res.length ? res.map((r,i) => `<button data-i="${i}">${esc(r.label)} <span class="hint">(${r.lat.toFixed(2)}, ${r.lon.toFixed(2)})</span></button>`).join("") : `<div class="note warn">No matches. Try a ZIP code, "City, ST", or latitude, longitude.</div>`;
+    box.querySelectorAll("button").forEach(b => b.onclick = () => pick(res[+b.dataset.i]));
+    const exact = /^\d{5}(-\d{4})?$/.test(qv.trim()) || /^-?\d+(\.\d+)?\s*[, ]\s*-?\d+(\.\d+)?$/.test(qv.trim());
+    if(res.length === 1 && (explicit || exact)) pick(res[0]);
+  }catch(e){ if(seq === window._seq) box.innerHTML = `<div class="note bad">${esc(e.message)}. Check your internet connection.</div>`; }
+}
+function pick(r){ S.job.label = r.label; S.job.lat = r.lat; S.job.lon = r.lon; $("#results").innerHTML = ""; $("#q").value = r.label; save(); LIVE.job(); }
+function useGeo(){
+  if(!navigator.geolocation){ alert("Location is not available in this browser."); return; }
+  navigator.geolocation.getCurrentPosition(p => pick({label:`Current location (${p.coords.latitude.toFixed(3)}, ${p.coords.longitude.toFixed(3)})`, lat:p.coords.latitude, lon:p.coords.longitude}), () => alert("Could not get your location. Enter a city or ZIP code instead."));
+}
+
+/* generic input binding */
+function onField(e){
+  const el = e.target.closest("[data-k]"); if(!el) return;
+  let v = el.type === "checkbox" ? el.checked : el.value;
+  if(el.type === "radio" && !el.checked) return;
+  if(el.type === "number" && el.dataset.k === "days") v = Math.max(1, Math.min(14, parseInt(v) || 3));
+  setp(el.dataset.k, v);
+  if(el.dataset.k === "trigger") S.triggerTouched = true;
+  if(["date","time","days"].includes(el.dataset.k)) { S.fcKey = ""; }
+  save(); LIVE[STEPS[S.step].id]();
+}
+document.addEventListener("input", onField); document.addEventListener("change", onField);
+render();
+</script>
+</body>
+</html>
