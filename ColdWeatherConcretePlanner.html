@@ -3,19 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cold Weather Concrete Planner (ACI 306R)</title>
+<title>Cold Weather Concrete Planner | Guho Corp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f5f8;--card:#fff;--fg:#1c2530;--muted:#5d6b7a;--line:#d9dfe6;--pri:#1f5fa8;--pri-d:#174a85;--warn:#b45309;--warnbg:#fff4e0;--ok:#1d7a4d;--okbg:#e6f5ec;--bad:#b3261e;--badbg:#fdecea}
+:root{--bg:#f3f5f8;--card:#fff;--fg:#1c2530;--muted:#5d6b7a;--line:#d9dfe6;--pri:#9e1b24;--pri-d:#6f1219;--warn:#b45309;--warnbg:#fff4e0;--ok:#1d7a4d;--okbg:#e6f5ec;--bad:#b3261e;--badbg:#fdecea}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Segoe UI",system-ui,Arial,sans-serif}
-header.top{background:var(--pri-d);color:#fff;padding:14px 20px}
-header.top h1{margin:0;font-size:19px}
-header.top p{margin:2px 0 0;font-size:13px;opacity:.85}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Cabin,"Segoe UI",system-ui,Arial,sans-serif}
+header.top{background:#111;color:#fff;padding:10px 20px;border-bottom:4px solid var(--pri)}
+header.top .in{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:16px}
+header.top img{height:56px;width:auto;display:block}
+header.top h1{margin:0;font-size:20px;letter-spacing:.2px}
+header.top p{margin:2px 0 0;font-size:13px;opacity:.8}
+.brandfb{display:none;font-weight:700;font-size:22px;letter-spacing:1px;border:2px solid #fff;border-radius:40px;padding:6px 16px;background:var(--pri)}
 #app{max-width:920px;margin:0 auto;padding:18px 16px 60px}
 .stepper{display:flex;gap:4px;margin:0 0 16px;flex-wrap:wrap}
 .stepper div{flex:1;min-width:100px;font-size:12px;padding:6px 8px;border-radius:6px;background:#e3e8ee;color:var(--muted);text-align:center;white-space:nowrap}
 .stepper div.on{background:var(--pri);color:#fff;font-weight:600}
-.stepper div.done{background:#cfe0f3;color:var(--pri-d)}
+.stepper div.done{background:#f0d5d7;color:var(--pri-d)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:14px}
 .card h2{margin:0 0 4px;font-size:20px}
 .card h3{margin:18px 0 6px;font-size:15px}
@@ -28,7 +33,7 @@ input[type=text],input[type=number],input[type=date],input[type=time],select{wid
 button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--pri);background:var(--pri);color:#fff;padding:8px 16px}
 button:hover{background:var(--pri-d)}
 button.sec{background:#fff;color:var(--pri)}
-button.sec:hover{background:#eef4fb}
+button.sec:hover{background:#fbeeee}
 button:disabled{opacity:.45;cursor:not-allowed}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
 .opt{display:block;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer;background:#fff}
@@ -38,7 +43,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .q{font-weight:600;margin:16px 0 4px}
 .why{font-size:13px;color:var(--muted);margin:0 0 4px}
 .note{border-radius:8px;padding:10px 12px;margin:10px 0;font-size:14px}
-.note.info{background:#eaf2fb;border:1px solid #bcd4ee}
+.note.info{background:#f5f1f1;border:1px solid #ddd0d0}
 .note.warn{background:var(--warnbg);border:1px solid #f0c987}
 .note.ok{background:var(--okbg);border:1px solid #a7d7bc}
 .note.bad{background:var(--badbg);border:1px solid #f0b3ae}
@@ -52,14 +57,19 @@ table.t th,table.t td{border:1px solid var(--line);padding:5px 8px;text-align:ce
 table.t th{background:#eef2f7}
 table.t td:first-child,table.t th:first-child{text-align:left}
 .results button{display:block;width:100%;text-align:left;margin:4px 0;background:#fff;color:var(--fg);border:1px solid var(--line)}
-.results button:hover{border-color:var(--pri);background:#f2f7fd}
+.results button:hover{border-color:var(--pri);background:#fbf1f1}
 .chart{width:100%;height:auto;display:block}
 .chart text{font:11px "Segoe UI",Arial,sans-serif;fill:#44525f}
 .hint{font-size:12px;color:var(--muted)}
 /* report */
 #report{background:#fff}
-#report h1{font-size:22px;margin:0 0 2px;color:var(--pri-d)}
-#report h2{font-size:16px;margin:18px 0 6px;color:var(--pri-d);border-bottom:2px solid #cfe0f3;padding-bottom:3px}
+#report h1{font-size:22px;margin:6px 0 2px;color:var(--pri-d)}
+#report h2{font-size:16px;margin:18px 0 6px;color:var(--pri-d);border-bottom:2px solid #e3b8bc;padding-bottom:3px}
+.rep-head{display:flex;align-items:center;gap:16px;background:#111;color:#fff;padding:10px 16px;border-bottom:4px solid var(--pri);margin-bottom:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rep-head img{height:58px;width:auto}
+.rep-head .co{font-weight:700;font-size:18px;letter-spacing:.5px}
+.rep-head .sub2{font-size:12px;opacity:.8}
+.rep-foot{margin-top:18px;padding-top:8px;border-top:2px solid var(--pri);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 #report ul.chk{list-style:none;padding:0;margin:4px 0}
 #report ul.chk li{padding:3px 0 3px 26px;position:relative}
 #report ul.chk li:before{content:"\2610";position:absolute;left:2px;top:1px;font-size:16px}
@@ -84,14 +94,18 @@ table.t td:first-child,table.t th:first-child{text-align:left}
 </head>
 <body>
 <header class="top">
-  <h1>Cold Weather Concrete Planner</h1>
-  <p>Forecast-driven walk-through of the ACI 306R cold weather concreting recommendations</p>
+  <div class="in"><img src="https://img1.wsimg.com/isteam/ip/955be201-3db8-48b4-858f-20c39d48cf23/Guho%20Corp%20Logo%202020.png/:/rs=w:577,h:280,cg:true,m/cr=w:577,h:280/qt=q:95" alt="Guho Corp" onerror="this.style.display='none';document.querySelector('.brandfb').style.display='block'"><span class="brandfb">GUHO CORP</span>
+  <div><h1>Cold Weather Concrete Planner</h1>
+  <p>Guho Corp &middot; ACI 306R cold weather concreting walk-through</p></div></div>
 </header>
 <div id="app"></div>
 
 <script>
 "use strict";
 const KEY = "aci306-planner-v1";
+const LOGO = "https://img1.wsimg.com/isteam/ip/955be201-3db8-48b4-858f-20c39d48cf23/Guho%20Corp%20Logo%202020.png/:/rs=w:577,h:280,cg:true,m/cr=w:577,h:280/qt=q:95";
+const BRAND_HEAD = `<div class="rep-head"><img src="${LOGO}" alt="Guho Corp" onerror="this.style.display='none'"><div><div class="co">GUHO CORP &middot; General Contractors</div><div class="sub2">391 W. State St. Suite G, Eagle, Idaho &middot; 208.939.8850</div></div></div>`;
+const BRAND_FOOT = `<div class="rep-foot"><span><b>Guho Corp</b> &middot; General Contractors &middot; Eagle, Idaho</span><span>guhocorp.com</span></div>`;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -439,7 +453,7 @@ function buildReport(){
   const dt = new Date(S.date + "T12:00:00Z").toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric",timeZone:"UTC"});
   const endDate = new Date(S.date + "T12:00:00Z"); endDate.setUTCDate(endDate.getUTCDate() + S.days);
   const endStr = endDate.toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
-  const hdr = `<h1>Cold Weather Concreting Plan</h1>
+  const hdr = BRAND_HEAD + `<h1>Cold Weather Concreting Plan</h1>
   <div class="hint" style="font-size:13px">${esc(S.job.name || "Untitled job")} &middot; ${esc(S.job.label || "Location entered manually")} &middot; ${dt}, ${esc(S.time)} start &middot; prepared ${new Date().toLocaleDateString("en-US")}</div>`;
   if(S.trigger === "no"){
     return hdr + `<h2>Result</h2><div class="note ok"><b class="t">Normal-weather practice</b>Cold weather procedures were not selected for this placement${D.low != null ? ` (design low ${fF(D.low)})` : ""}. Re-check the forecast within 24 hours of the pour. If air temperature is expected to be at or below 40°F (5°C) during the protection period, or at or below 50°F (10°C) for more than half of any 24 hours, rerun this planner.</div>` + (ev && !ev.outOfRange ? `<h2>Forecast</h2>` + forecastBlock(ev) : "") + disclaimer();
@@ -493,14 +507,14 @@ function buildReport(){
     ${li("Strip forms only after the required strength is verified.")}
     ${li("File the temperature logs, strength results and any deviations with the job record.")}</ul>
   <div class="pbreak"></div><h2>Reference: ACI 306R minimum concrete temperature as placed and maintained</h2>
-  <table class="t"><tr><th>Air temperature</th>${THICK.map((t,i) => `<th${i===D.ti ? ' style="background:#cfe0f3"' : ""}>${t.short}</th>`).join("")}</tr>
-  ${MIN_TEMP.map((r,ri) => `<tr><td>${AIR_ROWS[ri]}</td>${r.map((v,ci) => `<td${ri===D.row && ci===D.ti ? ' style="background:#cfe0f3;font-weight:700"' : ""}>${v}°F (${Math.round(toC(v))}°C)</td>`).join("")}</tr>`).join("")}</table>
+  <table class="t"><tr><th>Air temperature</th>${THICK.map((t,i) => `<th${i===D.ti ? ' style="background:#f3d9db"' : ""}>${t.short}</th>`).join("")}</tr>
+  ${MIN_TEMP.map((r,ri) => `<tr><td>${AIR_ROWS[ri]}</td>${r.map((v,ci) => `<td${ri===D.row && ci===D.ti ? ' style="background:#f3d9db;font-weight:700"' : ""}>${v}°F (${Math.round(toC(v))}°C)</td>`).join("")}</tr>`).join("")}</table>
   <h2>Temperature log</h2>
   <table class="t log"><tr><th>Date / time</th><th>Air temp</th><th>Concrete temp</th><th>Location</th><th>Protection OK?</th><th>Initials</th></tr>
   ${Array.from({length:12}, () => "<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>").join("")}</table>` + disclaimer();
   return html;
 }
-function disclaimer(){ return `<p class="disc">Prepared with the Cold Weather Concrete Planner from the recommendations of ACI 306R (Guide to Cold Weather Concreting). Forecast data from Open-Meteo.com. This is a planning aid, not a substitute for engineering judgment. Confirm values against the current edition of ACI 306R, ACI 301 and the project specifications, which govern where they differ.</p>`; }
+function disclaimer(){ return BRAND_FOOT + `<p class="disc">Prepared by Guho Corp with the Cold Weather Concrete Planner from the recommendations of ACI 306R (Guide to Cold Weather Concreting). Forecast data from Open-Meteo.com. This is a planning aid, not a substitute for engineering judgment. Confirm values against the current edition of ACI 306R, ACI 301 and the project specifications, which govern where they differ.</p>`; }
 
 /* ---------- rendering / navigation ---------- */
 function setNav(ok, nextLabel){
